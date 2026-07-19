@@ -25,6 +25,10 @@ class ComputeGardenStatusTests(TestCase):
         garden = self._make_garden(created_days_ago=5)
         self.assertEqual(compute_garden_status(garden, today=self.today), "new")
 
+    def test_zero_logs_created_exactly_14_days_ago_is_new(self):
+        garden = self._make_garden(created_days_ago=14)
+        self.assertEqual(compute_garden_status(garden, today=self.today), "new")
+
     def test_zero_logs_and_old_creation_is_inactive(self):
         garden = self._make_garden(created_days_ago=15)
         self.assertEqual(compute_garden_status(garden, today=self.today), "inactive")
@@ -40,7 +44,7 @@ class ComputeGardenStatusTests(TestCase):
             garden_site=garden, crop_name="Pechay", harvest_date=self.today - timedelta(days=31),
             quantity_kg=5, use_case=HarvestLog.USE_HOUSEHOLD_CONSUMPTION,
         )
-        self.assertNotEqual(compute_garden_status(garden, today=self.today), "thriving")
+        self.assertEqual(compute_garden_status(garden, today=self.today), "at_risk")
 
     def test_participation_45_days_ago_with_no_recent_planting_is_at_risk(self):
         garden = self._make_garden()
