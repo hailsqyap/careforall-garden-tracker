@@ -1,0 +1,28 @@
+{% extends "gardens/base.html" %}
+{% block title %}{{ garden.name }} – CareforAll Garden Tracker{% endblock %}
+{% block content %}
+<h1>{{ garden.name }} <span class="badge badge--{{ computed_status }}">{{ computed_status }}</span></h1>
+<p>{{ garden.location_description }}</p>
+<p>Operational status: {{ garden.get_status_display }}</p>
+{% if garden.land_area_sqm %}<p>Land area: {{ garden.land_area_sqm }} sqm</p>{% endif %}
+
+<div class="section-band">Recent plantings</div>
+{% for log in planting_logs %}
+<div class="card">{{ log.crop_name }} — planted {{ log.date_planted }}</div>
+{% empty %}<p>No planting logs yet.</p>{% endfor %}
+
+<div class="section-band">Recent harvests</div>
+{% for log in harvest_logs %}
+<div class="card">{{ log.crop_name }} — {{ log.quantity_kg }} kg on {{ log.harvest_date }} ({{ log.get_use_case_display }})</div>
+{% empty %}<p>No harvest logs yet.</p>{% endfor %}
+
+<div class="section-band">Recent activity</div>
+{% for log in participation_logs %}
+<div class="card">{{ log.get_activity_type_display }} on {{ log.date }} — {{ log.num_people_involved }} people</div>
+{% empty %}<p>No participation logs yet.</p>{% endfor %}
+
+<div class="section-band">Open issues</div>
+{% for issue in open_issues %}
+<div class="card">{{ issue.get_issue_type_display }} ({{ issue.get_severity_display }}) reported {{ issue.date }}</div>
+{% empty %}<p>No open issues.</p>{% endfor %}
+{% endblock %}

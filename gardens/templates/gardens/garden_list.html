@@ -1,0 +1,14 @@
+{% extends "gardens/base.html" %}
+{% block title %}Gardens – CareforAll Garden Tracker{% endblock %}
+{% block content %}
+<h1>Your Gardens</h1>
+<a class="btn" href="{% url 'garden_new' %}">+ Add new garden</a>
+{% for garden, status in gardens_with_status %}
+<div class="card">
+    <a href="{% url 'garden_detail' pk=garden.pk %}"><strong>{{ garden.name }}</strong></a>
+    <span class="badge badge--{{ status }}">{{ status }}</span>
+</div>
+{% empty %}
+<p>No garden sites yet.</p>
+{% endfor %}
+{% endblock %}
