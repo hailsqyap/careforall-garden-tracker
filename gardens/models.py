@@ -43,3 +43,23 @@ class User(AbstractUser):
 
     def __str__(self):
         return self.username
+
+
+class GardenSite(models.Model):
+    STATUS_ACTIVE = "active"
+    STATUS_INACTIVE = "inactive"
+    STATUS_CHOICES = [
+        (STATUS_ACTIVE, "Active"),
+        (STATUS_INACTIVE, "Inactive"),
+    ]
+
+    barangay = models.ForeignKey(Barangay, on_delete=models.CASCADE, related_name="garden_sites")
+    name = models.CharField(max_length=200)
+    location_description = models.TextField(blank=True)
+    land_area_sqm = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default=STATUS_ACTIVE)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return self.name
