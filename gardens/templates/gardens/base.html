@@ -1,0 +1,50 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}CareforAll Garden Tracker{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'gardens/css/style.css' %}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="site-header__inner">
+            <span class="logo-wordmark">careforAll</span>
+            <span class="app-name">Garden Tracker</span>
+        </div>
+        {% if user.is_authenticated %}
+        <nav class="site-nav">
+            {% if user.role == "barangay" %}
+                <a href="{% url 'dashboard_barangay' %}">Dashboard</a>
+            {% elif user.role == "lgu" %}
+                <a href="{% url 'dashboard_lgu' %}">Dashboard</a>
+            {% elif user.role == "staff" %}
+                <a href="{% url 'dashboard_staff' %}">Dashboard</a>
+            {% endif %}
+            <form method="post" action="{% url 'logout' %}" class="logout-form">
+                {% csrf_token %}
+                <button type="submit">Log out</button>
+            </form>
+        </nav>
+        {% endif %}
+    </header>
+
+    <main class="site-main">
+        {% if messages %}
+            <ul class="messages">
+                {% for message in messages %}
+                    <li class="message message--{{ message.tags }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <p class="site-footer__logo">careforAll</p>
+        <p>careforallphilippines@gmail.com &middot; Instagram @careforallph</p>
+        <p class="site-footer__legal">CareforAll Foundation Inc. SEC Registered in the Philippines</p>
+    </footer>
+</body>
+</html>

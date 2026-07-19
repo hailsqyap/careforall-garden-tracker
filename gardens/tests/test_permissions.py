@@ -65,6 +65,5 @@ class RoleDecoratorTests(TestCase):
         request.user = AnonymousUser()
         response = _dummy_barangay_view(request)
         self.assertEqual(response.status_code, 302)
-        # No custom LOGIN_URL is configured yet (that happens in Task 6 once
-        # the login view/URL exists) — Django's built-in default applies.
-        self.assertIn("/accounts/login/", response.url)
+        # LOGIN_URL is set to our real login page as of Task 6.
+        self.assertIn("/login/", response.url)
