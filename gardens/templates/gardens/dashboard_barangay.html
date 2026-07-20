@@ -1,6 +1,30 @@
 {% extends "gardens/base.html" %}
 {% block title %}Dashboard – CareforAll Garden Tracker{% endblock %}
 {% block content %}
-<h1>Garden Lead Dashboard</h1>
-<p>Coming soon.</p>
+<h1>{{ request.user.barangay.name }} Dashboard</h1>
+
+<div class="stat-grid">
+    <div class="stat-tile"><div class="stat-tile__value">{{ active_garden_count }}</div><div class="stat-tile__label">Active gardens</div></div>
+    <div class="stat-tile"><div class="stat-tile__value">{{ status_counts.thriving }}</div><div class="stat-tile__label">Thriving</div></div>
+    <div class="stat-tile"><div class="stat-tile__value">{{ status_counts.at_risk }}</div><div class="stat-tile__label">At risk</div></div>
+    <div class="stat-tile"><div class="stat-tile__value">{{ status_counts.inactive }}</div><div class="stat-tile__label">Inactive</div></div>
+</div>
+
+<div class="section-band">Harvest (kg)</div>
+<div class="stat-grid">
+    <div class="stat-tile"><div class="stat-tile__value">{{ harvest_30d }}</div><div class="stat-tile__label">Last 30 days</div></div>
+    <div class="stat-tile"><div class="stat-tile__value">{{ harvest_90d }}</div><div class="stat-tile__label">Last 90 days</div></div>
+</div>
+
+<div class="section-band">Top crops (by harvest kg)</div>
+{% for crop in top_crops %}
+<div class="bar-row">
+    <span class="bar-label">{{ crop.crop_name }}</span>
+    <div class="bar-track"><div class="bar-fill" style="width: {{ crop.percent }}%;"></div></div>
+    <span class="bar-value">{{ crop.total }} kg</span>
+</div>
+{% empty %}<p>No harvests logged yet.</p>{% endfor %}
+
+<div class="section-band">Participation</div>
+<p>{{ participation_30d }} activities in the last 30 days</p>
 {% endblock %}
