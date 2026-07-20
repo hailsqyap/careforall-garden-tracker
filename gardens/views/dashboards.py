@@ -5,7 +5,7 @@ from django.db.models import Sum
 from django.shortcuts import render
 from django.utils import timezone
 
-from gardens.models import Barangay, GardenSite, HarvestLog, ParticipationLog
+from gardens.models import Barangay, GardenSite, HarvestLog, ParticipationLog, PlantingLog, SimpleIssue
 from gardens.permissions import barangay_required, lgu_required, staff_required
 from gardens.status import STATUS_INACTIVE, compute_garden_status
 
@@ -81,4 +81,29 @@ def dashboard_lgu(request):
 
 @staff_required
 def dashboard_staff(request):
-    return render(request, "gardens/dashboard_staff.html", {})
+    today = timezone.localdate()
+    garden_sites = GardenSite.objects.all()
+    barangays = Barangay.objects.all()
+
+    status_by_garden = {g.pk: compute_garden_status(g, today=today) for g in garden_sites}
+    status_counts = Counter(status_by_garden.values())
+
+    total_harvest_kg = HarvestLog.objects.aggregate(total=Sum("quantity_kg"))["total"] or 0
+    total_log_count = (
+        PlantingLog.objects.count() + HarvestLog.objects.count()
+        + ParticipationLog.objects.count() + SimpleIssue.objects.count()
+    )
+
+    inactive_barangays = [
+        b for b in barangays if all(status_by_garden[g.pk] == STATUS_INACTIVE for g in b.garden_sites.all())
+    ]
+
+    context = {
+        "total_barangays": barangays.count(),
+        "total_garden_sites": garden_sites.count(),
+        "status_counts": status_counts,
+        "total_harvest_kg": total_harvest_kg,
+        "total_log_count": total_log_count,
+        "inactive_barangays": inactive_barangays,
+    }
+    return render(request, "gardens/dashboard_staff.html", context)

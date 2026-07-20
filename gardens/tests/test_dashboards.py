@@ -86,3 +86,35 @@ class LGUDashboardTests(TestCase):
         )
         response = self.client.get(reverse("dashboard_lgu"))
         self.assertEqual(response.context["harvest_by_crop"][0]["crop_name"], "Pechay")
+
+
+class StaffDashboardTests(TestCase):
+    def setUp(self):
+        lgu = LGU.objects.create(name="Valenzuela City")
+        self.barangay = Barangay.objects.create(
+            name="Balangkas", city_municipality="Valenzuela City", province="Metro Manila", lgu=lgu
+        )
+        self.garden = GardenSite.objects.create(barangay=self.barangay, name="MRF Balangkas Garden")
+        User.objects.create_user(username="staff1", password="pass12345", role=User.ROLE_STAFF)
+        self.client.login(username="staff1", password="pass12345")
+        self.today = date.today()
+
+    def test_system_wide_totals(self):
+        response = self.client.get(reverse("dashboard_staff"))
+        self.assertEqual(response.context["total_barangays"], 1)
+        self.assertEqual(response.context["total_garden_sites"], 1)
+
+    def test_total_harvest_and_log_count(self):
+        HarvestLog.objects.create(
+            garden_site=self.garden, crop_name="Pechay", harvest_date=self.today, quantity_kg=4, use_case=HarvestLog.USE_SOLD
+        )
+        response = self.client.get(reverse("dashboard_staff"))
+        self.assertEqual(response.context["total_harvest_kg"], 4)
+        self.assertEqual(response.context["total_log_count"], 1)
+
+    def test_non_staff_denied(self):
+        self.client.logout()
+        User.objects.create_user(username="lead1", password="pass12345", role=User.ROLE_BARANGAY)
+        self.client.login(username="lead1", password="pass12345")
+        response = self.client.get(reverse("dashboard_staff"))
+        self.assertEqual(response.status_code, 403)
