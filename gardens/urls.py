@@ -1,6 +1,6 @@
 from django.urls import path
 
-from gardens.views import auth, dashboards, garden, logs
+from gardens.views import auth, barangay, dashboards, garden, logs
 
 urlpatterns = [
     path("", auth.root_view, name="root"),
@@ -16,4 +16,5 @@ urlpatterns = [
     path("gardens/<int:garden_pk>/harvest/new/", logs.harvest_new, name="harvest_new"),
     path("gardens/<int:garden_pk>/participation/new/", logs.participation_new, name="participation_new"),
     path("gardens/<int:garden_pk>/issue/new/", logs.issue_new, name="issue_new"),
+    path("barangay/profile/", barangay.barangay_profile, name="barangay_profile"),
 ]

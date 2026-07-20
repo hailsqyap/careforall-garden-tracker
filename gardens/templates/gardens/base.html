@@ -18,6 +18,7 @@
             {% if user.role == "barangay" %}
                 <a href="{% url 'dashboard_barangay' %}">Dashboard</a>
                 <a href="{% url 'garden_list' %}">Gardens</a>
+                <a href="{% url 'barangay_profile' %}">Barangay Profile</a>
             {% elif user.role == "lgu" %}
                 <a href="{% url 'dashboard_lgu' %}">Dashboard</a>
             {% elif user.role == "staff" %}

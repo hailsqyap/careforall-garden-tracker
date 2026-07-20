@@ -1,0 +1,12 @@
+{% extends "gardens/base.html" %}
+{% block title %}Barangay Profile – CareforAll Garden Tracker{% endblock %}
+{% block content %}
+<h1>{{ barangay.name }}</h1>
+<p>{{ barangay.city_municipality }}, {{ barangay.province }}</p>
+<p>LGU: {{ barangay.lgu.name }}</p>
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn" type="submit">Save</button>
+</form>
+{% endblock %}
