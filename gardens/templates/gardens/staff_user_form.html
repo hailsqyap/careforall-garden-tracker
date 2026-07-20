@@ -1,0 +1,10 @@
+{% extends "gardens/base.html" %}
+{% block title %}Create User – CareforAll Garden Tracker{% endblock %}
+{% block content %}
+<h1>Create a user</h1>
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn" type="submit">Create</button>
+</form>
+{% endblock %}

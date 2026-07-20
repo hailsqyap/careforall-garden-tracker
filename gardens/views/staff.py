@@ -1,8 +1,9 @@
 from django.contrib import messages
+from django.contrib.auth.forms import AdminPasswordChangeForm
 from django.shortcuts import get_object_or_404, redirect, render
 
-from gardens.forms import BarangayForm, GardenSiteForm, LGUForm
-from gardens.models import LGU, Barangay
+from gardens.forms import BarangayForm, GardenSiteForm, LGUForm, StaffUserCreationForm
+from gardens.models import LGU, Barangay, User
 from gardens.permissions import staff_required
 
 
@@ -56,3 +57,36 @@ def staff_barangay_gardens(request, pk):
     return render(
         request, "gardens/staff_barangay_gardens.html", {"barangay": barangay, "gardens": gardens, "form": form}
     )
+
+
+@staff_required
+def staff_user_list(request):
+    users = User.objects.order_by("username")
+    return render(request, "gardens/staff_user_list.html", {"users": users})
+
+
+@staff_required
+def staff_user_new(request):
+    if request.method == "POST":
+        form = StaffUserCreationForm(request.POST)
+        if form.is_valid():
+            user = form.save()
+            messages.success(request, f'User "{user.username}" was created.')
+            return redirect("staff_user_list")
+    else:
+        form = StaffUserCreationForm()
+    return render(request, "gardens/staff_user_form.html", {"form": form})
+
+
+@staff_required
+def staff_user_reset_password(request, pk):
+    target_user = get_object_or_404(User, pk=pk)
+    if request.method == "POST":
+        form = AdminPasswordChangeForm(target_user, request.POST)
+        if form.is_valid():
+            form.save()
+            messages.success(request, f'Password reset for "{target_user.username}".')
+            return redirect("staff_user_list")
+    else:
+        form = AdminPasswordChangeForm(target_user)
+    return render(request, "gardens/staff_user_reset_password.html", {"form": form, "target_user": target_user})

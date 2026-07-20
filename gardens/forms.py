@@ -1,6 +1,7 @@
 from django import forms
+from django.contrib.auth.forms import UserCreationForm
 
-from gardens.models import LGU, Barangay, GardenSite, HarvestLog, ParticipationLog, PlantingLog, SimpleIssue
+from gardens.models import LGU, Barangay, GardenSite, HarvestLog, ParticipationLog, PlantingLog, SimpleIssue, User
 
 
 class GardenSiteForm(forms.ModelForm):
@@ -53,3 +54,18 @@ class BarangayForm(forms.ModelForm):
     class Meta:
         model = Barangay
         fields = ["name", "city_municipality", "province", "lgu"]
+
+
+class StaffUserCreationForm(UserCreationForm):
+    class Meta(UserCreationForm.Meta):
+        model = User
+        fields = UserCreationForm.Meta.fields + ("role", "barangay", "lgu")
+
+    def clean(self):
+        cleaned_data = super().clean()
+        role = cleaned_data.get("role")
+        if role == User.ROLE_BARANGAY and not cleaned_data.get("barangay"):
+            self.add_error("barangay", "Required for Garden Lead accounts.")
+        if role == User.ROLE_LGU and not cleaned_data.get("lgu"):
+            self.add_error("lgu", "Required for LGU Official accounts.")
+        return cleaned_data

@@ -23,4 +23,7 @@ urlpatterns = [
     path("staff/barangays/", staff.staff_barangay_list, name="staff_barangay_list"),
     path("staff/barangays/new/", staff.staff_barangay_new, name="staff_barangay_new"),
     path("staff/barangays/<int:pk>/gardens/", staff.staff_barangay_gardens, name="staff_barangay_gardens"),
+    path("staff/users/", staff.staff_user_list, name="staff_user_list"),
+    path("staff/users/new/", staff.staff_user_new, name="staff_user_new"),
+    path("staff/users/<int:pk>/reset-password/", staff.staff_user_reset_password, name="staff_user_reset_password"),
 ]

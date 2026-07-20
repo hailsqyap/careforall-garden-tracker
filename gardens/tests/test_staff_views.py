@@ -66,3 +66,47 @@ class StaffGardenSiteViewsTests(TestCase):
         response = self.client.get(reverse("garden_detail", args=[self.garden.pk]))
         self.assertEqual(response.status_code, 200)
         self.assertNotContains(response, "+ Log planting")
+
+
+class StaffUserManagementTests(TestCase):
+    def setUp(self):
+        User.objects.create_user(username="staff1", password="pass12345", role=User.ROLE_STAFF)
+        self.client.login(username="staff1", password="pass12345")
+
+    def test_creates_garden_lead_user_with_barangay(self):
+        lgu = LGU.objects.create(name="Valenzuela City")
+        barangay = Barangay.objects.create(
+            name="Balangkas", city_municipality="Valenzuela City", province="Metro Manila", lgu=lgu
+        )
+        response = self.client.post(
+            reverse("staff_user_new"),
+            {
+                "username": "newlead", "password1": "StrongPass123!", "password2": "StrongPass123!",
+                "role": User.ROLE_BARANGAY, "barangay": barangay.pk, "lgu": "",
+            },
+        )
+        self.assertRedirects(response, reverse("staff_user_list"))
+        user = User.objects.get(username="newlead")
+        self.assertEqual(user.role, User.ROLE_BARANGAY)
+        self.assertEqual(user.barangay, barangay)
+
+    def test_garden_lead_role_without_barangay_is_rejected(self):
+        response = self.client.post(
+            reverse("staff_user_new"),
+            {
+                "username": "badlead", "password1": "StrongPass123!", "password2": "StrongPass123!",
+                "role": User.ROLE_BARANGAY,
+            },
+        )
+        self.assertFalse(User.objects.filter(username="badlead").exists())
+        self.assertContains(response, "Required for Garden Lead accounts.")
+
+    def test_reset_password_changes_credentials(self):
+        target = User.objects.create_user(username="lead1", password="oldpass123", role=User.ROLE_BARANGAY)
+        response = self.client.post(
+            reverse("staff_user_reset_password", args=[target.pk]),
+            {"password1": "NewStrongPass456!", "password2": "NewStrongPass456!"},
+        )
+        self.assertRedirects(response, reverse("staff_user_list"))
+        target.refresh_from_db()
+        self.assertTrue(target.check_password("NewStrongPass456!"))
