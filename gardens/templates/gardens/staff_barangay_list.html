@@ -6,6 +6,7 @@
 {% for barangay in barangays %}
 <div class="card">
     <strong>{{ barangay.name }}</strong> — {{ barangay.city_municipality }} ({{ barangay.lgu.name }})
+    <a href="{% url 'staff_barangay_gardens' pk=barangay.pk %}">Manage gardens</a>
 </div>
 {% empty %}<p>No barangays yet.</p>{% endfor %}
 {% endblock %}

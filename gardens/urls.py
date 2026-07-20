@@ -22,4 +22,5 @@ urlpatterns = [
     path("staff/lgus/", staff.staff_lgu_list, name="staff_lgu_list"),
     path("staff/barangays/", staff.staff_barangay_list, name="staff_barangay_list"),
     path("staff/barangays/new/", staff.staff_barangay_new, name="staff_barangay_new"),
+    path("staff/barangays/<int:pk>/gardens/", staff.staff_barangay_gardens, name="staff_barangay_gardens"),
 ]

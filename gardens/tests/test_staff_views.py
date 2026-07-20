@@ -1,7 +1,7 @@
 from django.test import TestCase
 from django.urls import reverse
 
-from gardens.models import LGU, Barangay, User
+from gardens.models import LGU, Barangay, GardenSite, User
 
 
 class StaffLGUAndBarangayViewsTests(TestCase):
@@ -30,3 +30,39 @@ class StaffLGUAndBarangayViewsTests(TestCase):
         self.client.login(username="lead1", password="pass12345")
         response = self.client.get(reverse("staff_lgu_list"))
         self.assertEqual(response.status_code, 403)
+
+
+class StaffGardenSiteViewsTests(TestCase):
+    def setUp(self):
+        self.lgu = LGU.objects.create(name="Valenzuela City")
+        self.barangay = Barangay.objects.create(
+            name="Balangkas", city_municipality="Valenzuela City", province="Metro Manila", lgu=self.lgu
+        )
+        self.garden = GardenSite.objects.create(barangay=self.barangay, name="MRF Balangkas Garden")
+        User.objects.create_user(username="staff1", password="pass12345", role=User.ROLE_STAFF)
+        self.client.login(username="staff1", password="pass12345")
+
+    def test_staff_can_view_barangay_gardens_page(self):
+        response = self.client.get(reverse("staff_barangay_gardens", args=[self.barangay.pk]))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "MRF Balangkas Garden")
+
+    def test_staff_can_create_garden_site_for_any_barangay(self):
+        response = self.client.post(
+            reverse("staff_barangay_gardens", args=[self.barangay.pk]),
+            {"name": "New Garden", "location_description": "", "status": "active"},
+        )
+        garden = GardenSite.objects.get(name="New Garden")
+        self.assertEqual(garden.barangay, self.barangay)
+        self.assertRedirects(response, reverse("staff_barangay_gardens", args=[self.barangay.pk]))
+        follow_up = self.client.get(reverse("staff_barangay_gardens", args=[self.barangay.pk]))
+        self.assertContains(follow_up, "New Garden")
+
+    def test_staff_barangay_list_links_to_manage_gardens(self):
+        response = self.client.get(reverse("staff_barangay_list"))
+        self.assertContains(response, reverse("staff_barangay_gardens", args=[self.barangay.pk]))
+
+    def test_staff_garden_detail_hides_log_buttons(self):
+        response = self.client.get(reverse("garden_detail", args=[self.garden.pk]))
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, "+ Log planting")

@@ -1,7 +1,7 @@
 from django.contrib import messages
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 
-from gardens.forms import BarangayForm, LGUForm
+from gardens.forms import BarangayForm, GardenSiteForm, LGUForm
 from gardens.models import LGU, Barangay
 from gardens.permissions import staff_required
 
@@ -37,3 +37,22 @@ def staff_barangay_new(request):
     else:
         form = BarangayForm()
     return render(request, "gardens/staff_barangay_form.html", {"form": form})
+
+
+@staff_required
+def staff_barangay_gardens(request, pk):
+    barangay = get_object_or_404(Barangay, pk=pk)
+    if request.method == "POST":
+        form = GardenSiteForm(request.POST)
+        if form.is_valid():
+            garden = form.save(commit=False)
+            garden.barangay = barangay
+            garden.save()
+            messages.success(request, f'"{garden.name}" was added.')
+            return redirect("staff_barangay_gardens", pk=barangay.pk)
+    else:
+        form = GardenSiteForm()
+    gardens = barangay.garden_sites.order_by("name")
+    return render(
+        request, "gardens/staff_barangay_gardens.html", {"barangay": barangay, "gardens": gardens, "form": form}
+    )
