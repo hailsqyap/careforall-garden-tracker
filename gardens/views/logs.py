@@ -8,49 +8,52 @@ from gardens.models import GardenSite
 from gardens.permissions import barangay_required
 
 
-@barangay_required
-def planting_new(request, garden_pk):
+def _create_log(request, garden_pk, form_class, initial, message_fn, title):
     garden = get_object_or_404(GardenSite, pk=garden_pk, barangay=request.user.barangay)
     if request.method == "POST":
-        form = PlantingLogForm(request.POST)
+        form = form_class(request.POST)
         if form.is_valid():
             log = form.save(commit=False)
             log.garden_site = garden
             log.save()
-            messages.success(request, f"Logged planting: {log.crop_name}.")
+            messages.success(request, message_fn(log))
             return redirect("garden_detail", pk=garden.pk)
     else:
-        form = PlantingLogForm(initial={"date_planted": date.today()})
-    return render(request, "gardens/log_form.html", {"form": form, "garden": garden, "title": "Log a planting"})
+        form = form_class(initial=initial)
+    return render(request, "gardens/log_form.html", {"form": form, "garden": garden, "title": title})
+
+
+@barangay_required
+def planting_new(request, garden_pk):
+    return _create_log(
+        request,
+        garden_pk,
+        PlantingLogForm,
+        initial={"date_planted": date.today()},
+        message_fn=lambda log: f"Logged planting: {log.crop_name}.",
+        title="Log a planting",
+    )
 
 
 @barangay_required
 def harvest_new(request, garden_pk):
-    garden = get_object_or_404(GardenSite, pk=garden_pk, barangay=request.user.barangay)
-    if request.method == "POST":
-        form = HarvestLogForm(request.POST)
-        if form.is_valid():
-            log = form.save(commit=False)
-            log.garden_site = garden
-            log.save()
-            messages.success(request, f"Logged harvest: {log.crop_name}.")
-            return redirect("garden_detail", pk=garden.pk)
-    else:
-        form = HarvestLogForm(initial={"harvest_date": date.today()})
-    return render(request, "gardens/log_form.html", {"form": form, "garden": garden, "title": "Log a harvest"})
+    return _create_log(
+        request,
+        garden_pk,
+        HarvestLogForm,
+        initial={"harvest_date": date.today()},
+        message_fn=lambda log: f"Logged harvest: {log.crop_name}.",
+        title="Log a harvest",
+    )
 
 
 @barangay_required
 def participation_new(request, garden_pk):
-    garden = get_object_or_404(GardenSite, pk=garden_pk, barangay=request.user.barangay)
-    if request.method == "POST":
-        form = ParticipationLogForm(request.POST)
-        if form.is_valid():
-            log = form.save(commit=False)
-            log.garden_site = garden
-            log.save()
-            messages.success(request, "Logged activity.")
-            return redirect("garden_detail", pk=garden.pk)
-    else:
-        form = ParticipationLogForm(initial={"date": date.today()})
-    return render(request, "gardens/log_form.html", {"form": form, "garden": garden, "title": "Log activity"})
+    return _create_log(
+        request,
+        garden_pk,
+        ParticipationLogForm,
+        initial={"date": date.today()},
+        message_fn=lambda log: "Logged activity.",
+        title="Log activity",
+    )
