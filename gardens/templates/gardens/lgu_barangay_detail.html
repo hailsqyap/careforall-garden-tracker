@@ -1,0 +1,12 @@
+{% extends "gardens/base.html" %}
+{% block title %}{{ barangay.name }} – CareforAll Garden Tracker{% endblock %}
+{% block content %}
+<h1>{{ barangay.name }}</h1>
+<p>{{ barangay.city_municipality }}, {{ barangay.province }}</p>
+{% for garden, status in gardens_with_status %}
+<div class="card">
+    <a href="{% url 'garden_detail' pk=garden.pk %}"><strong>{{ garden.name }}</strong></a>
+    <span class="badge badge--{{ status }}">{{ status }}</span>
+</div>
+{% empty %}<p>No garden sites yet.</p>{% endfor %}
+{% endblock %}

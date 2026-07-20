@@ -17,4 +17,6 @@ urlpatterns = [
     path("gardens/<int:garden_pk>/participation/new/", logs.participation_new, name="participation_new"),
     path("gardens/<int:garden_pk>/issue/new/", logs.issue_new, name="issue_new"),
     path("barangay/profile/", barangay.barangay_profile, name="barangay_profile"),
+    path("barangays/", barangay.lgu_barangay_list, name="lgu_barangay_list"),
+    path("barangays/<int:pk>/", barangay.lgu_barangay_detail, name="lgu_barangay_detail"),
 ]

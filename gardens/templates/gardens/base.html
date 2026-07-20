@@ -21,6 +21,7 @@
                 <a href="{% url 'barangay_profile' %}">Barangay Profile</a>
             {% elif user.role == "lgu" %}
                 <a href="{% url 'dashboard_lgu' %}">Dashboard</a>
+                <a href="{% url 'lgu_barangay_list' %}">Barangays</a>
             {% elif user.role == "staff" %}
                 <a href="{% url 'dashboard_staff' %}">Dashboard</a>
             {% endif %}
