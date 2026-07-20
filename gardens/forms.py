@@ -1,6 +1,6 @@
 from django import forms
 
-from gardens.models import GardenSite, PlantingLog
+from gardens.models import GardenSite, HarvestLog, PlantingLog
 
 
 class GardenSiteForm(forms.ModelForm):
@@ -14,3 +14,10 @@ class PlantingLogForm(forms.ModelForm):
         model = PlantingLog
         fields = ["crop_name", "date_planted", "notes"]
         widgets = {"date_planted": forms.DateInput(attrs={"type": "date"})}
+
+
+class HarvestLogForm(forms.ModelForm):
+    class Meta:
+        model = HarvestLog
+        fields = ["crop_name", "harvest_date", "quantity_kg", "use_case", "notes"]
+        widgets = {"harvest_date": forms.DateInput(attrs={"type": "date"})}
