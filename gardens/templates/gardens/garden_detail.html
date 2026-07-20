@@ -19,6 +19,7 @@
 {% empty %}<p>No harvest logs yet.</p>{% endfor %}
 
 <div class="section-band">Recent activity</div>
+{% if can_edit %}<a class="btn" href="{% url 'participation_new' garden_pk=garden.pk %}">+ Log activity</a>{% endif %}
 {% for log in participation_logs %}
 <div class="card">{{ log.get_activity_type_display }} on {{ log.date }} — {{ log.num_people_involved }} people</div>
 {% empty %}<p>No participation logs yet.</p>{% endfor %}

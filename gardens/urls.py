@@ -14,4 +14,5 @@ urlpatterns = [
     path("gardens/<int:pk>/", garden.garden_detail, name="garden_detail"),
     path("gardens/<int:garden_pk>/planting/new/", logs.planting_new, name="planting_new"),
     path("gardens/<int:garden_pk>/harvest/new/", logs.harvest_new, name="harvest_new"),
+    path("gardens/<int:garden_pk>/participation/new/", logs.participation_new, name="participation_new"),
 ]
