@@ -3,7 +3,7 @@ from datetime import date
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
 
-from gardens.forms import HarvestLogForm, ParticipationLogForm, PlantingLogForm
+from gardens.forms import HarvestLogForm, ParticipationLogForm, PlantingLogForm, SimpleIssueForm
 from gardens.models import GardenSite
 from gardens.permissions import barangay_required
 
@@ -56,4 +56,16 @@ def participation_new(request, garden_pk):
         initial={"date": date.today()},
         message_fn=lambda log: "Logged activity.",
         title="Log activity",
+    )
+
+
+@barangay_required
+def issue_new(request, garden_pk):
+    return _create_log(
+        request,
+        garden_pk,
+        SimpleIssueForm,
+        initial={"date": date.today()},
+        message_fn=lambda log: "Problem reported.",
+        title="Report a problem",
     )

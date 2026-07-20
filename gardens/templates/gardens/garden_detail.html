@@ -25,6 +25,7 @@
 {% empty %}<p>No participation logs yet.</p>{% endfor %}
 
 <div class="section-band">Open issues</div>
+{% if can_edit %}<a class="btn" href="{% url 'issue_new' garden_pk=garden.pk %}">+ Report problem</a>{% endif %}
 {% for issue in open_issues %}
 <div class="card">{{ issue.get_issue_type_display }} ({{ issue.get_severity_display }}) reported {{ issue.date }}</div>
 {% empty %}<p>No open issues.</p>{% endfor %}
