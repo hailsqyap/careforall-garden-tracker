@@ -1,3 +1,4 @@
+from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
@@ -10,6 +11,8 @@ _DASHBOARD_URL_NAMES = {
     User.ROLE_STAFF: "dashboard_staff",
 }
 
+_NO_ROLE_MESSAGE = "This account has no valid role assigned. Please contact CareforAll staff."
+
 
 def login_view(request):
     error = None
@@ -19,7 +22,11 @@ def login_view(request):
         user = authenticate(request, username=username, password=password)
         if user is not None:
             login(request, user)
-            return redirect(_DASHBOARD_URL_NAMES[user.role])
+            dashboard_url_name = _DASHBOARD_URL_NAMES.get(user.role)
+            if dashboard_url_name is None:
+                messages.error(request, _NO_ROLE_MESSAGE)
+                return redirect("login")
+            return redirect(dashboard_url_name)
         error = "Incorrect username or password."
     return render(request, "gardens/login.html", {"error": error})
 
@@ -35,4 +42,8 @@ def logout_view(request):
 def root_view(request):
     if not request.user.is_authenticated:
         return redirect("login")
-    return redirect(_DASHBOARD_URL_NAMES[request.user.role])
+    dashboard_url_name = _DASHBOARD_URL_NAMES.get(request.user.role)
+    if dashboard_url_name is None:
+        messages.error(request, _NO_ROLE_MESSAGE)
+        return redirect("login")
+    return redirect(dashboard_url_name)

@@ -1,7 +1,6 @@
-from datetime import date
-
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 
 from gardens.forms import HarvestLogForm, ParticipationLogForm, PlantingLogForm, SimpleIssueForm
 from gardens.models import GardenSite
@@ -29,7 +28,7 @@ def planting_new(request, garden_pk):
         request,
         garden_pk,
         PlantingLogForm,
-        initial={"date_planted": date.today()},
+        initial={"date_planted": timezone.localdate()},
         message_fn=lambda log: f"Logged planting: {log.crop_name}.",
         title="Log a planting",
     )
@@ -41,7 +40,7 @@ def harvest_new(request, garden_pk):
         request,
         garden_pk,
         HarvestLogForm,
-        initial={"harvest_date": date.today()},
+        initial={"harvest_date": timezone.localdate()},
         message_fn=lambda log: f"Logged harvest: {log.crop_name}.",
         title="Log a harvest",
     )
@@ -53,7 +52,7 @@ def participation_new(request, garden_pk):
         request,
         garden_pk,
         ParticipationLogForm,
-        initial={"date": date.today()},
+        initial={"date": timezone.localdate()},
         message_fn=lambda log: "Logged activity.",
         title="Log activity",
     )
@@ -65,7 +64,7 @@ def issue_new(request, garden_pk):
         request,
         garden_pk,
         SimpleIssueForm,
-        initial={"date": date.today()},
+        initial={"date": timezone.localdate()},
         message_fn=lambda log: "Problem reported.",
         title="Report a problem",
     )

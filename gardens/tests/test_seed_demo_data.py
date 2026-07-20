@@ -29,15 +29,15 @@ class SeedDemoDataCommandTests(TestCase):
         The log get_or_create lookups previously included a `today - timedelta(...)`
         field, so a second run on a different day computed a different lookup value
         and created a duplicate row instead of finding the existing one. Mocking
-        date.today() to a different value between runs reproduces "time has passed"
-        without needing to sleep or wait for a real day boundary.
+        timezone.localdate() to a different value between runs reproduces "time has
+        passed" without needing to sleep or wait for a real day boundary.
         """
-        with patch("gardens.management.commands.seed_demo_data.date") as mock_date:
-            mock_date.today.return_value = date(2026, 7, 19)
+        with patch("gardens.management.commands.seed_demo_data.timezone.localdate") as mock_localdate:
+            mock_localdate.return_value = date(2026, 7, 19)
             call_command("seed_demo_data")
 
-        with patch("gardens.management.commands.seed_demo_data.date") as mock_date:
-            mock_date.today.return_value = date(2026, 9, 1)
+        with patch("gardens.management.commands.seed_demo_data.timezone.localdate") as mock_localdate:
+            mock_localdate.return_value = date(2026, 9, 1)
             call_command("seed_demo_data")
 
         self.assertEqual(PlantingLog.objects.count(), 1)

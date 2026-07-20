@@ -39,6 +39,17 @@ class LoginViewTests(TestCase):
         self.assertRedirects(response, reverse("login"))
         self.assertNotIn("_auth_user_id", self.client.session)
 
+    def test_login_with_no_valid_role_redirects_to_login_instead_of_500(self):
+        User.objects.create_user(username="norole", password="pass12345", role="")
+        response = self.client.post(reverse("login"), {"username": "norole", "password": "pass12345"})
+        # Check status/target directly rather than via assertRedirects: that helper
+        # performs its own internal GET of the target, which would consume the
+        # one-time flash message before we get a chance to assert on it below.
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, reverse("login"))
+        response = self.client.get(reverse("login"))
+        self.assertContains(response, "no valid role assigned")
+
 
 class RootViewTests(TestCase):
     def setUp(self):
@@ -52,3 +63,9 @@ class RootViewTests(TestCase):
         self.client.login(username="lead1", password="pass12345")
         response = self.client.get(reverse("root"))
         self.assertRedirects(response, reverse("dashboard_barangay"))
+
+    def test_root_with_no_valid_role_redirects_to_login_instead_of_500(self):
+        User.objects.create_user(username="norole", password="pass12345", role="")
+        self.client.login(username="norole", password="pass12345")
+        response = self.client.get(reverse("root"))
+        self.assertRedirects(response, reverse("login"))

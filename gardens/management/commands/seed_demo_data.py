@@ -1,6 +1,7 @@
-from datetime import date, timedelta
+from datetime import timedelta
 
 from django.core.management.base import BaseCommand
+from django.utils import timezone
 
 from gardens.models import (
     LGU, Barangay, GardenSite, PlantingLog, HarvestLog, ParticipationLog, SimpleIssue, User,
@@ -11,7 +12,7 @@ class Command(BaseCommand):
     help = "Seeds one real LGU, barangay, and CareforAll's MRF Balangkas garden site with sample logs."
 
     def handle(self, *args, **options):
-        today = date.today()
+        today = timezone.localdate()
 
         lgu, _ = LGU.objects.get_or_create(name="Valenzuela City")
         barangay, _ = Barangay.objects.get_or_create(
