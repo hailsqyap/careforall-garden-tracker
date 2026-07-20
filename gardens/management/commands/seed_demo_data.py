@@ -26,20 +26,20 @@ class Command(BaseCommand):
         )
 
         PlantingLog.objects.get_or_create(
-            garden_site=garden, crop_name="Pechay", date_planted=today - timedelta(days=20),
-            defaults={"notes": "Planted in recycled-bottle beds."},
+            garden_site=garden, crop_name="Pechay",
+            defaults={"date_planted": today - timedelta(days=20), "notes": "Planted in recycled-bottle beds."},
         )
         HarvestLog.objects.get_or_create(
-            garden_site=garden, crop_name="Pechay", harvest_date=today - timedelta(days=3),
-            defaults={"quantity_kg": 6.5, "use_case": HarvestLog.USE_HOUSEHOLD_CONSUMPTION},
+            garden_site=garden, crop_name="Pechay", use_case=HarvestLog.USE_HOUSEHOLD_CONSUMPTION,
+            defaults={"harvest_date": today - timedelta(days=3), "quantity_kg": 6.5},
         )
         ParticipationLog.objects.get_or_create(
-            garden_site=garden, date=today - timedelta(days=5),
-            defaults={"num_people_involved": 8, "activity_type": ParticipationLog.ACTIVITY_MAINTENANCE},
+            garden_site=garden, activity_type=ParticipationLog.ACTIVITY_MAINTENANCE,
+            defaults={"date": today - timedelta(days=5), "num_people_involved": 8},
         )
         SimpleIssue.objects.get_or_create(
-            garden_site=garden, date=today - timedelta(days=10),
-            defaults={"issue_type": SimpleIssue.ISSUE_WATER_PROBLEM, "severity": SimpleIssue.SEVERITY_LOW},
+            garden_site=garden, issue_type=SimpleIssue.ISSUE_WATER_PROBLEM,
+            defaults={"date": today - timedelta(days=10), "severity": SimpleIssue.SEVERITY_LOW},
         )
 
         if not User.objects.filter(username="lead_balangkas").exists():
