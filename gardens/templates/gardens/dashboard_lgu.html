@@ -1,6 +1,31 @@
 {% extends "gardens/base.html" %}
 {% block title %}Dashboard – CareforAll Garden Tracker{% endblock %}
 {% block content %}
-<h1>LGU Official Dashboard</h1>
-<p>Coming soon.</p>
+<h1>{{ request.user.lgu.name }} Dashboard</h1>
+
+<div class="stat-grid">
+    <div class="stat-tile"><div class="stat-tile__value">{{ barangays_with_active_garden }}</div><div class="stat-tile__label">Barangays with active garden</div></div>
+    <div class="stat-tile"><div class="stat-tile__value">{{ total_garden_sites }}</div><div class="stat-tile__label">Total garden sites</div></div>
+    <div class="stat-tile"><div class="stat-tile__value">{{ status_counts.thriving }}</div><div class="stat-tile__label">Thriving</div></div>
+    <div class="stat-tile"><div class="stat-tile__value">{{ status_counts.at_risk }}</div><div class="stat-tile__label">At risk</div></div>
+</div>
+
+<div class="section-band">Harvest by crop (last 90 days)</div>
+{% for crop in harvest_by_crop %}
+<div class="bar-row">
+    <span class="bar-label">{{ crop.crop_name }}</span>
+    <div class="bar-track"><div class="bar-fill" style="width: {{ crop.percent }}%;"></div></div>
+    <span class="bar-value">{{ crop.total }} kg</span>
+</div>
+{% empty %}<p>No harvests logged yet.</p>{% endfor %}
+
+<div class="section-band">Barangays with no activity in 60+ days</div>
+<table>
+<thead><tr><th>Barangay</th><th>City/Municipality</th></tr></thead>
+<tbody>
+{% for barangay in inactive_barangays %}
+<tr><td>{{ barangay.name }}</td><td>{{ barangay.city_municipality }}</td></tr>
+{% empty %}<tr><td colspan="2">All barangays have recent activity.</td></tr>{% endfor %}
+</tbody>
+</table>
 {% endblock %}

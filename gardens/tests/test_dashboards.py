@@ -52,3 +52,37 @@ class BarangayDashboardTests(TestCase):
         response = self.client.get(reverse("dashboard_barangay"))
         crop_names = [c["crop_name"] for c in response.context["top_crops"]]
         self.assertEqual(crop_names, ["Kangkong", "Pechay"])
+
+
+class LGUDashboardTests(TestCase):
+    def setUp(self):
+        self.lgu = LGU.objects.create(name="Valenzuela City")
+        self.active_barangay = Barangay.objects.create(
+            name="Balangkas", city_municipality="Valenzuela City", province="Metro Manila", lgu=self.lgu
+        )
+        self.quiet_barangay = Barangay.objects.create(
+            name="Quiet Barangay", city_municipality="Valenzuela City", province="Metro Manila", lgu=self.lgu
+        )
+        self.active_garden = GardenSite.objects.create(barangay=self.active_barangay, name="MRF Balangkas Garden")
+        quiet_garden = GardenSite.objects.create(barangay=self.quiet_barangay, name="Quiet Garden")
+        GardenSite.objects.filter(pk=quiet_garden.pk).update(created_at=date.today() - timedelta(days=100))
+        User.objects.create_user(username="lgu1", password="pass12345", role=User.ROLE_LGU, lgu=self.lgu)
+        self.client.login(username="lgu1", password="pass12345")
+        self.today = date.today()
+
+    def test_total_garden_sites(self):
+        response = self.client.get(reverse("dashboard_lgu"))
+        self.assertEqual(response.context["total_garden_sites"], 2)
+
+    def test_flags_barangay_with_no_recent_activity(self):
+        response = self.client.get(reverse("dashboard_lgu"))
+        names = [b.name for b in response.context["inactive_barangays"]]
+        self.assertIn("Quiet Barangay", names)
+        self.assertNotIn("Balangkas", names)
+
+    def test_harvest_by_crop_last_90_days(self):
+        HarvestLog.objects.create(
+            garden_site=self.active_garden, crop_name="Pechay", harvest_date=self.today, quantity_kg=7, use_case=HarvestLog.USE_SOLD
+        )
+        response = self.client.get(reverse("dashboard_lgu"))
+        self.assertEqual(response.context["harvest_by_crop"][0]["crop_name"], "Pechay")

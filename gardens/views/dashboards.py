@@ -5,9 +5,9 @@ from django.db.models import Sum
 from django.shortcuts import render
 from django.utils import timezone
 
-from gardens.models import GardenSite, HarvestLog, ParticipationLog
+from gardens.models import Barangay, GardenSite, HarvestLog, ParticipationLog
 from gardens.permissions import barangay_required, lgu_required, staff_required
-from gardens.status import compute_garden_status
+from gardens.status import STATUS_INACTIVE, compute_garden_status
 
 
 @barangay_required
@@ -45,7 +45,38 @@ def dashboard_barangay(request):
 
 @lgu_required
 def dashboard_lgu(request):
-    return render(request, "gardens/dashboard_lgu.html", {})
+    today = timezone.localdate()
+    barangays = Barangay.objects.filter(lgu=request.user.lgu)
+    garden_sites = GardenSite.objects.filter(barangay__in=barangays)
+
+    status_by_garden = {g.pk: compute_garden_status(g, today=today) for g in garden_sites}
+    status_counts = Counter(status_by_garden.values())
+
+    barangays_with_active_garden = barangays.filter(garden_sites__status=GardenSite.STATUS_ACTIVE).distinct().count()
+
+    harvest_logs = HarvestLog.objects.filter(garden_site__in=garden_sites)
+    harvest_90d_qs = (
+        harvest_logs.filter(harvest_date__gte=today - timedelta(days=90))
+        .values("crop_name").annotate(total=Sum("quantity_kg")).order_by("-total")
+    )
+    max_total = max((c["total"] for c in harvest_90d_qs), default=0)
+    harvest_by_crop = [
+        {"crop_name": c["crop_name"], "total": c["total"], "percent": int((c["total"] / max_total) * 100) if max_total else 0}
+        for c in harvest_90d_qs
+    ]
+
+    inactive_barangays = [
+        b for b in barangays if all(status_by_garden[g.pk] == STATUS_INACTIVE for g in b.garden_sites.all())
+    ]
+
+    context = {
+        "barangays_with_active_garden": barangays_with_active_garden,
+        "total_garden_sites": garden_sites.count(),
+        "status_counts": status_counts,
+        "harvest_by_crop": harvest_by_crop,
+        "inactive_barangays": inactive_barangays,
+    }
+    return render(request, "gardens/dashboard_lgu.html", context)
 
 
 @staff_required
