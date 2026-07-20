@@ -1,6 +1,6 @@
 from django import forms
 
-from gardens.models import Barangay, GardenSite, HarvestLog, ParticipationLog, PlantingLog, SimpleIssue
+from gardens.models import LGU, Barangay, GardenSite, HarvestLog, ParticipationLog, PlantingLog, SimpleIssue
 
 
 class GardenSiteForm(forms.ModelForm):
@@ -41,3 +41,15 @@ class BarangayProfileForm(forms.ModelForm):
     class Meta:
         model = Barangay
         fields = ["contact_person", "notes"]
+
+
+class LGUForm(forms.ModelForm):
+    class Meta:
+        model = LGU
+        fields = ["name"]
+
+
+class BarangayForm(forms.ModelForm):
+    class Meta:
+        model = Barangay
+        fields = ["name", "city_municipality", "province", "lgu"]

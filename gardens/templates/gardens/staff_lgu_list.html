@@ -1,0 +1,13 @@
+{% extends "gardens/base.html" %}
+{% block title %}LGUs – CareforAll Garden Tracker{% endblock %}
+{% block content %}
+<h1>LGUs</h1>
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn" type="submit">Add LGU</button>
+</form>
+{% for lgu in lgus %}
+<div class="card">{{ lgu.name }}</div>
+{% empty %}<p>No LGUs yet.</p>{% endfor %}
+{% endblock %}

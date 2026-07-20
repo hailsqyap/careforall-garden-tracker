@@ -24,6 +24,7 @@
                 <a href="{% url 'lgu_barangay_list' %}">Barangays</a>
             {% elif user.role == "staff" %}
                 <a href="{% url 'dashboard_staff' %}">Dashboard</a>
+                <a href="{% url 'staff_barangay_list' %}">Barangays</a>
             {% endif %}
             <form method="post" action="{% url 'logout' %}" class="logout-form">
                 {% csrf_token %}
